@@ -1,34 +1,35 @@
-"""Light platform for Clipsal C-Bus."""
+"""Light platform."""
 from __future__ import annotations
-from homeassistant.components.light import LightEntity, ColorMode, ATTR_BRIGHTNESS
-from homeassistant.config_entries import ConfigEntry
-from homeassistant.core import HomeAssistant, callback
-from homeassistant.helpers.dispatcher import async_dispatcher_connect
+
+from typing import Any
+
+from homeassistant.components.light import ATTR_BRIGHTNESS, ColorMode, LightEntity
+from homeassistant.core import HomeAssistant
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
-from .const import DOMAIN, APP_LIGHTING, LIGHTS
-from .coordinator import CbusCoordinator, SIGNAL_STATE_UPDATED
+
+from .coordinator import CbusConfigEntry, CbusCoordinator
+from .entity import CbusEntity
 
 
 async def async_setup_entry(
-    hass: HomeAssistant, entry: ConfigEntry, async_add_entities: AddEntitiesCallback
+    hass: HomeAssistant, entry: CbusConfigEntry, async_add_entities: AddEntitiesCallback
 ) -> None:
-    """Set up lights from a config entry."""
-    coordinator: CbusCoordinator = hass.data[DOMAIN][entry.entry_id]
+    """Set up lights from the configured layout."""
+    coordinator = entry.runtime_data
     async_add_entities(
-        CbusLight(coordinator, group, name)
-        for group, name in LIGHTS.items()
+        CbusLight(coordinator, group, name) for group, name in coordinator.layout.lights.items()
     )
 
 
-class CbusLight(LightEntity):
-    """Representation of a Clipsal C-Bus dimmable light."""
+class CbusLight(CbusEntity, LightEntity):
+    """A dimmable C-Bus light."""
 
-    _attr_has_entity_name = True
     _attr_color_mode = ColorMode.BRIGHTNESS
     _attr_supported_color_modes = {ColorMode.BRIGHTNESS}
 
     def __init__(self, coordinator: CbusCoordinator, group: int, name: str) -> None:
-        self._coordinator = coordinator
+        super().__init__(coordinator)
+        self._app = coordinator.layout.applications.lighting
         self._group = group
         self._attr_name = name
         self._attr_unique_id = f"cbus_light_{group}"
@@ -42,20 +43,16 @@ class CbusLight(LightEntity):
     def brightness(self) -> int:
         return self._level
 
-    async def async_turn_on(self, **kwargs) -> None:
-        await self._coordinator.async_write(APP_LIGHTING, self._group, kwargs.get(ATTR_BRIGHTNESS, 255))
+    async def async_turn_on(self, **kwargs: Any) -> None:
+        await self._coordinator.async_write(
+            self._app, self._group, kwargs.get(ATTR_BRIGHTNESS, 255)
+        )
 
-    async def async_turn_off(self, **kwargs) -> None:
-        await self._coordinator.async_write(APP_LIGHTING, self._group, 0)
+    async def async_turn_off(self, **kwargs: Any) -> None:
+        await self._coordinator.async_write(self._app, self._group, 0)
 
-    @callback
-    def _handle_update(self, level: int) -> None:
+    def _apply(self, level: int) -> None:
         self._level = level
-        self.async_write_ha_state()
 
     async def async_added_to_hass(self) -> None:
-        self.async_on_remove(async_dispatcher_connect(
-            self.hass, f"{SIGNAL_STATE_UPDATED}_{APP_LIGHTING}_{self._group}", self._handle_update
-        ))
-        if (v := self._coordinator.get_level(APP_LIGHTING, self._group)) is not None:
-            self._level = v
+        self._subscribe(self._app, self._group, self._apply)

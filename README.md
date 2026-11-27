@@ -1,5 +1,10 @@
 # Clipsal C-Bus Home Assistant Integration
 
+<img src="custom_components/homeassistant_clipsal_cbus/brand/icon.png" alt="Clipsal C-Bus integration icon" width="96" align="right">
+
+[![GitHub release](https://img.shields.io/github/v/release/UNsync3D/homeassistant-clipsal-cbus)](https://github.com/UNsync3D/homeassistant-clipsal-cbus/releases)
+[![License: MIT](https://img.shields.io/github/license/UNsync3D/homeassistant-clipsal-cbus)](LICENSE)
+
 A custom Home Assistant integration for the **Clipsal 5500SHAC** (Wiser C-Bus Network Automation Controller), communicating directly via its WebSocket API — no MQTT broker, no C-Gate, no middleware required.
 
 ## Features
@@ -15,111 +20,112 @@ A custom Home Assistant integration for the **Clipsal 5500SHAC** (Wiser C-Bus Ne
 
 ## Requirements
 
-- Home Assistant 2024.1 or later
+- Home Assistant 2024.12 or later
 - Clipsal 5500SHAC on your local network
 - Network access between HA and the SHAC (default port 8087)
 
+Developed and tested against one real installation: a 5500SHAC with lighting, blinds, sensors and three air conditioning zones. Your group numbers will differ, so you describe your own layout after installing (see [Configuration](#configuration)).
+
 ## Installation
-
-### Manual
-
-1. Copy the `homeassistant_clipsal_cbus` folder to your `config/custom_components/` directory
-2. **Edit `const.py`** to match your device layout (see [Device Configuration](#device-configuration) below)
-3. Restart Home Assistant
-4. Go to **Settings → Integrations → Add Integration**
-5. Search for **Clipsal C-Bus**
-6. Enter your SHAC IP address and port (default: 8087)
 
 ### HACS
 
-Add this repository as a custom repository in HACS.
+1. In Home Assistant, open **HACS** and search for **Clipsal C-Bus (5500SHAC)**.
+2. Click **Download**, then restart Home Assistant.
+3. Go to **Settings → Devices & services → Add integration** and search for **Clipsal C-Bus**.
+4. Enter your SHAC IP address and port (default 8087).
+5. Describe your devices: see [Configuration](#configuration).
 
-## Device Configuration
+Until the integration is in the HACS default list, add `https://github.com/UNsync3D/homeassistant-clipsal-cbus` as a custom repository (category **Integration**).
 
-> ⚠️ **Important:** The `const.py` file shipped with this integration contains the device layout for a specific installation (Apartment 1002). **You must edit this file to match your own C-Bus installation before use.**
+### Manual
 
-Open `custom_components/homeassistant_clipsal_cbus/const.py` and update the following dictionaries to match your installation:
+Copy the `custom_components/homeassistant_clipsal_cbus` folder into your Home Assistant `config/custom_components/` directory, restart, then follow steps 3 to 5 above.
 
-### Lights
-```python
-LIGHTS = {
-    1: "Living Room Downlights",   # group number: friendly name
-    2: "Dining Room Downlights",
-    # add or remove entries to match your installation
-}
+## Configuration
+
+Your devices are stored in the integration's settings, not in any file, so updates never overwrite them. Open **Settings → Devices & services → Clipsal C-Bus → Configure** and choose a section. Each box takes YAML. Saving reloads the integration.
+
+Find your group numbers with [the steps below](#finding-your-group-numbers).
+
+### Devices
+
+One `group: name` line per device. Leave a box empty if you have none.
+
+```yaml
+# Lights (dimmable)
+1: Kitchen Lights
+2: Hallway Lights
 ```
 
-### Fans
-```python
-FANS = {
-    12: "Powder Room Fan",   # group number: friendly name
-}
+```yaml
+# Fans (on/off)
+12: Bathroom Fan
 ```
 
-### Blinds & Curtains
-```python
-BLINDS = {
-    40: "Dining Curtain",   # group number: friendly name
-}
+```yaml
+# Blinds and curtains
+40: Lounge Curtain
 ```
 
-### Scenes
-```python
-SCENES = {
-    0: "Goodbye",   # group number: scene name
-    1: "Welcome Home",
-}
+```yaml
+# Scenes
+0: Goodbye
+1: Welcome Home
 ```
 
-### Motion Sensors
-```python
-MOTION_SENSORS = {
-    18: "Occupancy",   # group number: friendly name
-}
+```yaml
+# Motion sensors
+18: Hallway Occupancy
 ```
 
-### Alarms
-```python
-ALARMS = {
-    9:  ("Fire Alarm", "smoke"),   # group number: (name, type)
-    10: ("Gas Alarm",  "gas"),
-}
+```yaml
+# Alarms: type is smoke or gas
+9:
+  name: Smoke Alarm
+  type: smoke
+10:
+  name: Gas Alarm
+  type: gas
 ```
 
-### Air Conditioning Zones
+### Air conditioning zones
 
-AC zones require the most configuration as each zone has multiple C-Bus group addresses. You will need to identify the correct group numbers for your installation by monitoring the WebSocket traffic in your browser's Developer Tools (Network → WS) while operating the AC from the SHAC web UI at `http://<SHAC-IP>:8087`.
+A list with one entry per zone. Each zone needs a name and seven group numbers. Use the SHAC web UI traffic to find them (see below).
 
-```python
-AC_ZONES = {
-    "Master Bedroom": {
-        "power":          0,   # group that turns AC on/off (0=off, 255=on)
-        "mode":           3,   # group that sets mode (Cool/Heat/Fan/Dry/Auto)
-        "fan":            2,   # group that sets fan speed
-        "temp_up":        6,   # group to pulse for temperature increase
-        "temp_down":      17,  # group to pulse for temperature decrease
-        "cur_temp_group": 2,   # App 250 group for current room temperature
-        "set_temp_group": 13,  # App 250 group for set point temperature
-        "mode_map":       AC_MODE_MAP,      # use AC_MODE_MAP unless your zone differs
-        "fan_map":        AC_FAN_MAP,       # use AC_FAN_MAP unless your zone differs
-        "hvac_to_cbus":   AC_HVAC_TO_CBUS, # use AC_HVAC_TO_CBUS unless your zone differs
-    },
-}
+```yaml
+- name: Living Room
+  power: 8                # on/off group (0 = off, 255 = on)
+  mode: 11                # mode group
+  fan: 10                 # fan speed group
+  temp_up: 12             # pulse to raise the set point
+  temp_down: 13           # pulse to lower the set point
+  current_temp_group: 4   # App 250 group: room temperature
+  set_temp_group: 33      # App 250 group: set point
 ```
 
-### AC Mode and Fan Values
+Optional per zone: `modes` and `fan_speeds` override the values the SHAC uses. Defaults are modes `heat: 10, cool: 20, fan_only: 30, dry: 40, auto: 50` and fan speeds `low: 20, medium: 30, high: 40, auto: 50`. Zones on the same controller can differ, so set only what is different:
 
-The default mode and fan value maps were determined by reverse engineering the WebSocket traffic on a specific installation:
-
-```python
-# Mode values — may differ on your installation, verify via WebSocket traffic
-AC_MODE_MAP = {0: "off", 10: "heat", 20: "cool", 30: "fan_only", 40: "dry", 50: "auto"}
-
-# Fan speed values — may differ on your installation
-AC_FAN_MAP = {20: "low", 30: "medium", 40: "high", 50: "auto"}
+```yaml
+- name: Bedroom
+  power: 4
+  mode: 7
+  fan: 6
+  temp_up: 18
+  temp_down: 9
+  current_temp_group: 3
+  set_temp_group: 23
+  fan_speeds:
+    auto: 60
 ```
 
-> **Note:** These values are not standardised across all 5500SHAC installations. If your modes or fan speeds are incorrect, monitor the WebSocket messages while changing modes on the physical wall controller or SHAC web UI, and update the maps to match the values you observe.
+> **Tip:** do not assume the lower group number is the mode and the higher is the fan. On the tested installation it was the other way round in every zone. Confirm each group by changing one setting at a time and watching which address appears.
+
+Commands from Home Assistant use the same values in reverse, so one correct set per zone fixes both directions.
+
+### Application numbers
+
+The defaults (lighting 56, air conditioning 48, scenes 202, security 208) suit most sites. Change them only if your project uses different applications.
 
 ## Finding Your Group Numbers
 
@@ -134,9 +140,9 @@ The easiest way to find the correct group numbers for your installation is:
 
 For example, `"dst":"0\/56\/1"` means App 56 (Lighting), Group 1.
 
-Alternatively 
+### Alternative: list every object from the browser console
 
-Navigate to the following page http://<Your_5500SHAC_IP>/scada-vis/touch, run this in the browser console to list all objects: 
+Navigate to the following page http://<Your_5500SHAC_IP>/scada-vis/touch, run this in the browser console to list all objects:
 
 ```javascript
 var objs = objectStore.getObjects();
@@ -152,23 +158,44 @@ The 5500SHAC exposes a WebSocket endpoint at `ws://<ip>:8087/scada-vis/objects/w
 
 State updates may have a slight delay as the SHAC only broadcasts changes when something happens on the C-Bus network.
 
+## Known Limitations
+
+- **Devices are entered by hand.** The layout is typed as YAML in the Configure dialog; the integration does not discover devices from the SHAC.
+- **Temperature is set by pulses.** The SHAC has no "set to 23°" command, so the integration sends temperature up/down pulses (one per degree) based on the difference from the current set point. Large changes take a moment.
+- **Air conditioning state can lag.** Changes made on a wall controller can take up to about a minute to appear in Home Assistant, because the SHAC re-broadcasts AC state periodically rather than on demand.
+- **Read-only state requests are not supported.** The integration never asks the SHAC to "update" a group, because that writes zero to it.
+- **Tested on one installation.** Other installations may use different groups and values.
+
 ## Troubleshooting
 
 **Integration not appearing in the list:**
-- Verify the `homeassistant_clipsal_cbus` folder is in `config/custom_components/`
-- Check that `manifest.json` is valid JSON
-- Restart Home Assistant and check logs for errors
+
+- Restart Home Assistant after installing and check the logs for errors
 
 **Cannot connect:**
+
+- If the SHAC is offline when Home Assistant starts, the integration shows as *retrying* and connects when it comes back
+
 - Verify the SHAC IP address and port (default 8087)
 - Confirm the SHAC web UI is accessible at `http://<ip>:8087`
 - Check that HA can reach the SHAC on your network
 
 **Wrong modes or fan speeds:**
+
 - Monitor WebSocket traffic in the SHAC web UI while changing settings
-- Update `AC_MODE_MAP`, `AC_FAN_MAP` and `AC_HVAC_TO_CBUS` in `const.py` to match observed values
+- Set `modes` and `fan_speeds` for that zone in **Configure → Air conditioning zones**
+- If changing the fan speed changes the mode (or the reverse), the `mode` and `fan` group numbers are swapped for that zone
+
+**Temperatures read 0 or look wrong:**
+
+- Check that `current_temp_group` and `set_temp_group` point at the right App 250 groups for that zone
+
+**Nothing appears after setup:**
+
+- Entities are created from what you enter under **Configure**. A new setup has none until you add them
 
 **Devices not updating:**
+
 - The SHAC only sends updates when something changes — state will populate as you use devices
 - Check HA logs for WebSocket connection errors
 
@@ -178,4 +205,4 @@ State updates may have a slight delay as the SHAC only broadcasts changes when s
 
 ## License
 
-MIT
+[MIT](LICENSE)
