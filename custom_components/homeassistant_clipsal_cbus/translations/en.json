@@ -2,21 +2,69 @@
   "config": {
     "step": {
       "user": {
-        "title": "Clipsal C-Bus Connection",
-        "description": "Enter the IP address and port of your 5500SHAC unit.",
+        "title": "Connect to your 5500SHAC",
+        "description": "Enter the IP address and port of your Clipsal 5500SHAC. After setup, choose **Configure** on the integration to list your lights, blinds, AC zones and other devices.",
         "data": {
-          "host": "IP Address",
+          "host": "IP address",
           "port": "Port"
         }
       }
     },
     "error": {
-      "cannot_connect": "Cannot connect - check IP address and that the SHAC is online.",
-      "invalid_response": "Connected but received an unexpected response.",
-      "unknown": "Unexpected error - check logs."
+      "cannot_connect": "Cannot connect. Check the IP address and that the SHAC is online.",
+      "invalid_response": "Connected, but the SHAC sent an unexpected response."
     },
     "abort": {
-      "already_configured": "This C-Bus unit is already configured."
+      "already_configured": "This SHAC is already configured."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Describe your installation",
+        "description": "Choose what to edit. Changes reload the integration.",
+        "menu_options": {
+          "devices": "Lights, fans, blinds, scenes, sensors and alarms",
+          "ac_zones": "Air conditioning zones",
+          "applications": "Application numbers"
+        }
+      },
+      "devices": {
+        "title": "Devices",
+        "description": "Enter one `group: name` line per device. Leave a box empty if you have none.\n\n{error}",
+        "data": {
+          "lights": "Lights (dimmable)",
+          "fans": "Fans (on/off)",
+          "blinds": "Blinds and curtains",
+          "scenes": "Scenes",
+          "motion_sensors": "Motion sensors",
+          "alarms": "Alarms (name and type: smoke or gas)"
+        },
+        "data_description": {
+          "lights": "Example: `1: Kitchen Lights`",
+          "alarms": "Example: `9: {name: Fire Alarm, type: smoke}`"
+        }
+      },
+      "ac_zones": {
+        "title": "Air conditioning zones",
+        "description": "One entry per zone. Each needs a name and the seven group numbers (power, mode, fan, temp_up, temp_down, current_temp_group, set_temp_group). Optional `modes` and `fan_speeds` override the values for that zone. See the README for an example.\n\n{error}",
+        "data": {
+          "ac_zones": "Zones"
+        }
+      },
+      "applications": {
+        "title": "Application numbers",
+        "description": "The C-Bus application numbers used by this installation. The defaults suit most sites.\n\n{error}",
+        "data": {
+          "lighting": "Lighting",
+          "air_conditioning": "Air conditioning",
+          "scenes": "Scenes (trigger control)",
+          "security": "Security (alarms)"
+        }
+      }
+    },
+    "error": {
+      "invalid_layout": "The layout is not valid. See the message above."
     }
   }
 }
