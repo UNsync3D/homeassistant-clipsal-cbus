@@ -22,7 +22,7 @@ A custom Home Assistant integration for the **Clipsal 5500SHAC** (Wiser C-Bus Ne
 
 - Home Assistant 2024.12 or later
 - Clipsal 5500SHAC on your local network
-- Network access between HA and the SHAC (default port 8087)
+- Network access between HA and the SHAC: port 8087 for the connection, and port 80 to find devices
 
 Developed and tested against one real installation: a 5500SHAC with lighting, blinds, sensors and three air conditioning zones. Your group numbers will differ, so you describe your own layout after installing (see [Configuration](#configuration)).
 
@@ -44,11 +44,23 @@ Copy the `custom_components/homeassistant_clipsal_cbus` folder into your Home As
 
 ## Configuration
 
-Your devices are stored in the integration's settings, not in any file, so updates never overwrite them. Open **Settings → Devices & services → Clipsal C-Bus → Configure** and choose a section. Each box takes YAML. Saving reloads the integration.
+Your devices are stored in the integration's settings, not in any file, so updates never overwrite them. Open **Settings → Devices & services → Clipsal C-Bus → Configure**. Saving reloads the integration.
 
-Find your group numbers with [the steps below](#finding-your-group-numbers).
+### Find devices on the SHAC
 
-### Devices
+Choose **Find devices on the SHAC**. The integration reads the SHAC's object list from its touch page (`http://<SHAC-IP>/scada-vis/touch`, port 80 by default) and sorts the groups into lights, fans, blinds, motion sensors, scenes and AC zones using their SHAC names. Then, one screen per kind:
+
+1. **Tick** the groups to add. Groups named N/A, NA or with no name start unticked; phantom objects can be unticked.
+2. **Name** them. Names start from the SHAC's names with `Group 12 - ` removed. Groups you have already set up keep their names.
+3. **Test** them. Choose a group under **Test** and press Submit: lights and fans switch for a few seconds and go back, blinds move briefly and go back, motion sensors show their current state, scenes are triggered. AC zones have temp up and temp down tests that report which zone's set point changed, which catches mislabelled groups.
+
+Nothing is saved until the last screen. Saving replaces the lights, fans, blinds, motion sensors, scenes and AC zones you reviewed; alarms and application numbers are left as they are. SHAC names are often out of date, so test before trusting them. Finding devices doesn't support SHACs with a web password yet; use the screens below instead.
+
+### Enter devices by hand
+
+The other Configure sections take YAML. Find your group numbers with [the steps below](#finding-your-group-numbers).
+
+#### Devices
 
 One `group: name` line per device. Leave a box empty if you have none.
 
@@ -89,7 +101,7 @@ One `group: name` line per device. Leave a box empty if you have none.
   type: gas
 ```
 
-### Air conditioning zones
+#### Air conditioning zones
 
 A list with one entry per zone. Each zone needs a name and seven group numbers. Use the SHAC web UI traffic to find them (see below).
 
@@ -123,7 +135,7 @@ Optional per zone: `modes` and `fan_speeds` override the values the SHAC uses. D
 
 Commands from Home Assistant use the same values in reverse, so one correct set per zone fixes both directions.
 
-### Application numbers
+#### Application numbers
 
 The defaults (lighting 56, air conditioning 48, scenes 202, security 208) suit most sites. Change them only if your project uses different applications.
 
@@ -160,7 +172,7 @@ State updates may have a slight delay as the SHAC only broadcasts changes when s
 
 ## Known Limitations
 
-- **Devices are entered by hand.** The layout is typed as YAML in the Configure dialog; the integration does not discover devices from the SHAC.
+- **Discovery relies on SHAC names.** Finding devices sorts groups by the names in the SHAC project. Alarms (security application) are not in the touch page's object list, so they are entered by hand.
 - **Temperature is set by pulses.** The SHAC has no "set to 23°" command, so the integration sends temperature up/down pulses (one per degree) based on the difference from the current set point. Large changes take a moment.
 - **Air conditioning state can lag.** Changes made on a wall controller can take up to about a minute to appear in Home Assistant, because the SHAC re-broadcasts AC state periodically rather than on demand.
 - **Read-only state requests are not supported.** The integration never asks the SHAC to "update" a group, because that writes zero to it.

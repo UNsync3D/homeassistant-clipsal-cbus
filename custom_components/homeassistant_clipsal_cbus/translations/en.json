@@ -3,7 +3,7 @@
     "step": {
       "user": {
         "title": "Connect to your 5500SHAC",
-        "description": "Enter the IP address and port of your Clipsal 5500SHAC. After setup, choose **Configure** on the integration to list your lights, blinds, AC zones and other devices.",
+        "description": "Enter the IP address and port of your Clipsal 5500SHAC. After setup, choose **Configure** on the integration, then **Find devices on the SHAC** to list your lights, blinds, AC zones and other devices, or enter them yourself.",
         "data": {
           "host": "IP address",
           "port": "Port"
@@ -24,10 +24,98 @@
         "title": "Describe your installation",
         "description": "Choose what to edit. Changes reload the integration.",
         "menu_options": {
+          "discover": "Find devices on the SHAC",
           "devices": "Lights, fans, blinds, scenes, sensors and alarms",
           "ac_zones": "Air conditioning zones",
           "applications": "Application numbers"
         }
+      },
+      "discover": {
+        "title": "Find devices on the SHAC",
+        "description": "Reads the object list from the SHAC's touch page. You then review each kind of device: tick the ones to add, test them and name them.\n\nNothing is saved until the last step. Saving replaces the lights, fans, blinds, motion sensors, scenes and AC zones you review. Groups you have already set up keep their names. Alarms and application numbers are not changed.\n\n{detail}",
+        "data": {
+          "http_port": "Web page port"
+        },
+        "data_description": {
+          "http_port": "The port of the SHAC's web pages, usually 80. This is not the 8087 connection port."
+        }
+      },
+      "discover_lights": {
+        "title": "Lights",
+        "description": "{count} lighting groups look like lights. Tick the groups to add and edit the names (one `group: name` line each). Group numbers and names come from the SHAC and may be out of date, so choose a group under **Test** and press Submit to check it. Submit with **Test** empty to continue.\n\n{status}",
+        "data": {
+          "include": "Add these groups",
+          "names": "Names",
+          "test": "Test (optional)"
+        },
+        "data_description": {
+          "names": "Example: `12: Powder Room Fan`. Unticked groups are skipped.",
+          "test": "Lights and fans switch for a few seconds and then go back. Blinds move briefly and go back. Motion sensors show their current state. Scenes are triggered."
+        }
+      },
+      "discover_fans": {
+        "title": "Fans",
+        "description": "{count} lighting groups look like fans. Tick the groups to add and edit the names (one `group: name` line each). Group numbers and names come from the SHAC and may be out of date, so choose a group under **Test** and press Submit to check it. Submit with **Test** empty to continue.\n\n{status}",
+        "data": {
+          "include": "Add these groups",
+          "names": "Names",
+          "test": "Test (optional)"
+        },
+        "data_description": {
+          "names": "Example: `12: Powder Room Fan`. Unticked groups are skipped.",
+          "test": "Lights and fans switch for a few seconds and then go back. Blinds move briefly and go back. Motion sensors show their current state. Scenes are triggered."
+        }
+      },
+      "discover_blinds": {
+        "title": "Blinds and curtains",
+        "description": "{count} lighting groups look like blinds or curtains. Tick the groups to add and edit the names (one `group: name` line each). Group numbers and names come from the SHAC and may be out of date, so choose a group under **Test** and press Submit to check it. Submit with **Test** empty to continue.\n\n{status}",
+        "data": {
+          "include": "Add these groups",
+          "names": "Names",
+          "test": "Test (optional)"
+        },
+        "data_description": {
+          "names": "Example: `12: Powder Room Fan`. Unticked groups are skipped.",
+          "test": "Lights and fans switch for a few seconds and then go back. Blinds move briefly and go back. Motion sensors show their current state. Scenes are triggered."
+        }
+      },
+      "discover_motion_sensors": {
+        "title": "Motion sensors",
+        "description": "{count} lighting groups look like motion sensors. Tick the groups to add and edit the names (one `group: name` line each). Group numbers and names come from the SHAC and may be out of date, so choose a group under **Test** and press Submit to check it. Submit with **Test** empty to continue.\n\n{status}",
+        "data": {
+          "include": "Add these groups",
+          "names": "Names",
+          "test": "Test (optional)"
+        },
+        "data_description": {
+          "names": "Example: `12: Powder Room Fan`. Unticked groups are skipped.",
+          "test": "Lights and fans switch for a few seconds and then go back. Blinds move briefly and go back. Motion sensors show their current state. Scenes are triggered."
+        }
+      },
+      "discover_scenes": {
+        "title": "Scenes",
+        "description": "{count} trigger groups were found. Tick the groups to add and edit the names (one `group: name` line each). Group numbers and names come from the SHAC and may be out of date, so choose a group under **Test** and press Submit to check it. Submit with **Test** empty to continue.\n\n{status}",
+        "data": {
+          "include": "Add these groups",
+          "names": "Names",
+          "test": "Test (optional)"
+        },
+        "data_description": {
+          "names": "Example: `12: Powder Room Fan`. Unticked groups are skipped.",
+          "test": "Lights and fans switch for a few seconds and then go back. Blinds move briefly and go back. Motion sensors show their current state. Scenes are triggered."
+        }
+      },
+      "discover_ac_zones": {
+        "title": "Air conditioning zones",
+        "description": "One entry per zone, pieced together from the SHAC's object names. Rename the zones and correct any group numbers. Delete a zone that doesn't exist. To check the temp up and temp down groups, choose one under **Test** and press Submit: it presses the button once and shows which set point changed. Submit with **Test** empty to continue.\n\nUnits with groups missing: {incomplete}\n\n{status}",
+        "data": {
+          "ac_zones": "Zones",
+          "test": "Test (optional)"
+        }
+      },
+      "discover_confirm": {
+        "title": "Save the layout",
+        "description": "Submit to save and reload the integration:\n\n{summary}"
       },
       "devices": {
         "title": "Devices",
@@ -64,7 +152,11 @@
       }
     },
     "error": {
-      "invalid_layout": "The layout is not valid. See the message above."
+      "invalid_layout": "The layout is not valid. See the message above.",
+      "cannot_connect": "Cannot reach the SHAC's web page. Check the port.",
+      "auth_required": "The SHAC asked for a login. Finding devices doesn't support SHAC passwords yet, so use the other Configure screens.",
+      "invalid_response": "The SHAC's touch page did not contain an object list.",
+      "nothing_found": "The SHAC's object list has no lights, fans, blinds, motion sensors, scenes or AC zones on the application numbers set for this integration."
     }
   }
 }
