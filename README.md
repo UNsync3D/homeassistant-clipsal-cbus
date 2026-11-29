@@ -17,6 +17,7 @@ A custom Home Assistant integration for the **Clipsal 5500SHAC** (Wiser C-Bus Ne
 - 👁️ **Motion Sensors** — real-time occupancy detection
 - 🚨 **Alarms** — smoke and gas alarm monitoring
 - 🌡️ **Temperature Sensors** — per-zone current temperature
+- 🔍 **Automated setup** — reads the device list from the SHAC, then you choose, test and name each device
 
 ## Requirements
 
@@ -24,7 +25,7 @@ A custom Home Assistant integration for the **Clipsal 5500SHAC** (Wiser C-Bus Ne
 - Clipsal 5500SHAC on your local network
 - Network access between HA and the SHAC: port 8087 for the connection, and port 80 to find devices
 
-Developed and tested against one real installation: a 5500SHAC with lighting, blinds, sensors and three air conditioning zones. Your group numbers will differ, so you describe your own layout after installing (see [Configuration](#configuration)).
+Developed and tested against one real installation: a 5500SHAC with lighting, blinds, sensors and three air conditioning zones. Your group numbers will differ, so after installing, Automated setup reads them from your SHAC and you confirm each one (see [Configuration](#configuration)).
 
 ## Installation
 
@@ -34,7 +35,7 @@ Developed and tested against one real installation: a 5500SHAC with lighting, bl
 2. Click **Download**, then restart Home Assistant.
 3. Go to **Settings → Devices & services → Add integration** and search for **Clipsal C-Bus**.
 4. Enter your SHAC IP address and port (default 8087).
-5. Describe your devices: see [Configuration](#configuration).
+5. Choose **Configure → Automated setup** to find your devices: see [Configuration](#configuration).
 
 Until the integration is in the HACS default list, add `https://github.com/UNsync3D/homeassistant-clipsal-cbus` as a custom repository (category **Integration**).
 
@@ -44,7 +45,12 @@ Copy the `custom_components/homeassistant_clipsal_cbus` folder into your Home As
 
 ## Configuration
 
-Your devices are stored in the integration's settings, not in any file, so updates never overwrite them. Open **Settings → Devices & services → Clipsal C-Bus → Configure**. Saving reloads the integration.
+Your devices are stored in the integration's settings, not in any file, so updates never overwrite them. Open **Settings → Devices & services → Clipsal C-Bus → Configure** and choose:
+
+- **Automated setup** to read the device list from the SHAC, then choose, test and name each device. Start here.
+- **Manual setup** to type or edit the layout yourself, or to add things automated setup can't find, such as alarms.
+
+Saving reloads the integration.
 
 ### Automated setup
 
@@ -57,7 +63,9 @@ Each group is a block headed with its SHAC name, containing:
 - **Type** (lighting groups): light, fan, blind or motion sensor. Change it if a group was sorted wrongly and it moves to that page.
 - **Test on Submit**: turn it on and press Submit to check the group. Lights and fans switch for a few seconds and go back, blinds move briefly and go back, motion sensors show their current state, scenes are triggered.
 
-AC zones are blocks too, with all seven group numbers editable and temp up / temp down tests that report which zone's set point changed, which catches mislabelled groups.
+AC zones are blocks too, with all seven group numbers editable and temp up / temp down tests that report which zone's set point changed, which catches mislabelled groups. If you already have AC zones saved, those are shown instead of the ones found, so custom `modes` and `fan_speeds` are kept.
+
+Testing needs the integration to be connected to the SHAC. The AC test changes the set point by one degree; test temp down to put it back.
 
 Nothing is saved until the last screen. Saving replaces the lights, fans, blinds, motion sensors, scenes and AC zones you reviewed; alarms and application numbers are left as they are. SHAC names are often out of date, so test before trusting them. Automated setup doesn't support SHACs with a web password yet; use manual setup instead.
 
@@ -146,7 +154,9 @@ The defaults (lighting 56, air conditioning 48, scenes 202, security 208) suit m
 
 ## Finding Your Group Numbers
 
-The easiest way to find the correct group numbers for your installation is:
+Automated setup finds group numbers for you. These methods are for manual setup, or for checking a group that automated setup got wrong.
+
+To watch the SHAC's traffic:
 
 1. Open your SHAC web UI at `http://<SHAC-IP>:8087`
 2. Open your browser's Developer Tools (F12)
@@ -173,11 +183,15 @@ Object.keys(objs).forEach(function(id) {
 
 The 5500SHAC exposes a WebSocket endpoint at `ws://<ip>:8087/scada-vis/objects/ws`. This integration maintains a persistent connection, receiving real-time `groupwrite` events and translating them to HA entity state updates. Commands from HA are sent as JSON write commands over the same connection.
 
+Automated setup downloads the SHAC's touch page (`http://<ip>/scada-vis/touch`) once, reads the object list and group names embedded in it, and sorts the groups by application number and name. It only reads; nothing is written to the SHAC except the tests you ask for.
+
 State updates may have a slight delay as the SHAC only broadcasts changes when something happens on the C-Bus network.
 
 ## Known Limitations
 
-- **Discovery relies on SHAC names.** Finding devices sorts groups by the names in the SHAC project. Alarms (security application) are not in the touch page's object list, so they are entered by hand.
+- **Automated setup relies on SHAC names.** Groups are sorted by the names in the SHAC project, which are often out of date. Test each one, and use **Type** to fix any that are sorted wrongly.
+- **Alarms are entered by hand.** The security application isn't in the touch page's object list, so add alarms under **Manual setup**.
+- **No SHAC web password support yet.** Automated setup can't read the touch page from a SHAC that asks for a login.
 - **Temperature is set by pulses.** The SHAC has no "set to 23°" command, so the integration sends temperature up/down pulses (one per degree) based on the difference from the current set point. Large changes take a moment.
 - **Air conditioning state can lag.** Changes made on a wall controller can take up to about a minute to appear in Home Assistant, because the SHAC re-broadcasts AC state periodically rather than on demand.
 - **Read-only state requests are not supported.** The integration never asks the SHAC to "update" a group, because that writes zero to it.
@@ -192,15 +206,28 @@ State updates may have a slight delay as the SHAC only broadcasts changes when s
 **Cannot connect:**
 
 - If the SHAC is offline when Home Assistant starts, the integration shows as *retrying* and connects when it comes back
-
 - Verify the SHAC IP address and port (default 8087)
 - Confirm the SHAC web UI is accessible at `http://<ip>:8087`
 - Check that HA can reach the SHAC on your network
 
+**Automated setup can't read the SHAC:**
+
+- It uses the SHAC's web pages, usually on port 80, not the 8087 connection port. Check that `http://<ip>/scada-vis/touch` opens in a browser
+- If the SHAC asks for a login, use **Manual setup** instead
+
+**A device is on the wrong page in automated setup:**
+
+- Open its block and change **Type**; it moves to that page
+
+**Test does nothing:**
+
+- Testing needs the integration to be connected. Check that it isn't showing as *retrying*
+- If the integration is connected and nothing happens, the group probably doesn't drive anything. Turn **Add** off for it
+
 **Wrong modes or fan speeds:**
 
 - Monitor WebSocket traffic in the SHAC web UI while changing settings
-- Set `modes` and `fan_speeds` for that zone in **Configure → Air conditioning zones**
+- Set `modes` and `fan_speeds` for that zone in **Configure → Manual setup → Air conditioning zones**
 - If changing the fan speed changes the mode (or the reverse), the `mode` and `fan` group numbers are swapped for that zone
 
 **Temperatures read 0 or look wrong:**
@@ -209,7 +236,7 @@ State updates may have a slight delay as the SHAC only broadcasts changes when s
 
 **Nothing appears after setup:**
 
-- Entities are created from what you enter under **Configure**. A new setup has none until you add them
+- Entities are created from what you save under **Configure**. A new setup has none until you run **Automated setup** or add them under **Manual setup**
 
 **Devices not updating:**
 
