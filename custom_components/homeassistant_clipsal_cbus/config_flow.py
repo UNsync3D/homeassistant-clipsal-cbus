@@ -163,9 +163,15 @@ class CbusOptionsFlow(OptionsFlow):
     async def async_step_init(
         self, user_input: dict[str, Any] | None = None
     ) -> ConfigFlowResult:
-        """Show the menu."""
+        """Choose automated or manual setup."""
+        return self.async_show_menu(step_id="init", menu_options=["discover", "manual"])
+
+    async def async_step_manual(
+        self, user_input: dict[str, Any] | None = None
+    ) -> ConfigFlowResult:
+        """Choose which part of the layout to edit by hand."""
         return self.async_show_menu(
-            step_id="init", menu_options=["discover", "devices", "ac_zones", "applications"]
+            step_id="manual", menu_options=["devices", "ac_zones", "applications"]
         )
 
     # Discovery ---------------------------------------------------------------

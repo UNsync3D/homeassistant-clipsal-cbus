@@ -46,9 +46,9 @@ Copy the `custom_components/homeassistant_clipsal_cbus` folder into your Home As
 
 Your devices are stored in the integration's settings, not in any file, so updates never overwrite them. Open **Settings → Devices & services → Clipsal C-Bus → Configure**. Saving reloads the integration.
 
-### Find devices on the SHAC
+### Automated setup
 
-Choose **Find devices on the SHAC**. The integration reads the SHAC's object list from its touch page (`http://<SHAC-IP>/scada-vis/touch`, port 80 by default) and sorts the groups into lights, fans, blinds, motion sensors, scenes and AC zones using their SHAC names, then shows one screen per kind.
+Choose **Automated setup**. The integration reads the SHAC's object list from its touch page (`http://<SHAC-IP>/scada-vis/touch`, port 80 by default) and sorts the groups into lights, fans, blinds, motion sensors, scenes and AC zones using their SHAC names, then shows one screen per kind.
 
 Each group is a block headed with its SHAC name, containing:
 
@@ -59,11 +59,11 @@ Each group is a block headed with its SHAC name, containing:
 
 AC zones are blocks too, with all seven group numbers editable and temp up / temp down tests that report which zone's set point changed, which catches mislabelled groups.
 
-Nothing is saved until the last screen. Saving replaces the lights, fans, blinds, motion sensors, scenes and AC zones you reviewed; alarms and application numbers are left as they are. SHAC names are often out of date, so test before trusting them. Finding devices doesn't support SHACs with a web password yet; use the screens below instead.
+Nothing is saved until the last screen. Saving replaces the lights, fans, blinds, motion sensors, scenes and AC zones you reviewed; alarms and application numbers are left as they are. SHAC names are often out of date, so test before trusting them. Automated setup doesn't support SHACs with a web password yet; use manual setup instead.
 
-### Enter devices by hand
+### Manual setup
 
-The other Configure sections take YAML. Find your group numbers with [the steps below](#finding-your-group-numbers).
+Choose **Manual setup**, then the section to edit. Each box takes YAML. Find your group numbers with [the steps below](#finding-your-group-numbers).
 
 #### Devices
 

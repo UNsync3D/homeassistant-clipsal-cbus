@@ -3,7 +3,7 @@
     "step": {
       "user": {
         "title": "Connect to your 5500SHAC",
-        "description": "Enter the IP address and port of your Clipsal 5500SHAC. After setup, choose **Configure** on the integration, then **Find devices on the SHAC** to list your lights, blinds, AC zones and other devices, or enter them yourself.",
+        "description": "Enter the IP address and port of your Clipsal 5500SHAC. After setup, choose **Configure** on the integration, then **Automated setup** to list your lights, blinds, AC zones and other devices, or enter them yourself.",
         "data": {
           "host": "IP address",
           "port": "Port"
@@ -22,16 +22,23 @@
     "step": {
       "init": {
         "title": "Describe your installation",
+        "description": "**Automated setup** reads the device list from the SHAC, then lets you choose, test and name each device.\n\n**Manual setup** lets you type or edit the layout yourself.\n\nChanges reload the integration.",
+        "menu_options": {
+          "discover": "Automated setup",
+          "manual": "Manual setup"
+        }
+      },
+      "manual": {
+        "title": "Manual setup",
         "description": "Choose what to edit. Changes reload the integration.",
         "menu_options": {
-          "discover": "Find devices on the SHAC",
           "devices": "Lights, fans, blinds, scenes, sensors and alarms",
           "ac_zones": "Air conditioning zones",
           "applications": "Application numbers"
         }
       },
       "discover": {
-        "title": "Find devices on the SHAC",
+        "title": "Automated setup",
         "description": "Reads the object list from the SHAC's touch page. You then review each kind of device: tick the ones to add, test them and name them.\n\nNothing is saved until the last step. Saving replaces the lights, fans, blinds, motion sensors, scenes and AC zones you review. Groups you have already set up keep their names. Alarms and application numbers are not changed.\n\n{detail}",
         "data": {
           "http_port": "Web page port"
@@ -105,7 +112,7 @@
     "error": {
       "invalid_layout": "The layout is not valid. See the message above.",
       "cannot_connect": "Cannot reach the SHAC's web page. Check the port.",
-      "auth_required": "The SHAC asked for a login. Finding devices doesn't support SHAC passwords yet, so use the other Configure screens.",
+      "auth_required": "The SHAC asked for a login. Automated setup doesn't support SHAC passwords yet, so use Manual setup.",
       "invalid_response": "The SHAC's touch page did not contain an object list.",
       "nothing_found": "The SHAC's object list has no lights, fans, blinds, motion sensors, scenes or AC zones on the application numbers set for this integration."
     }
