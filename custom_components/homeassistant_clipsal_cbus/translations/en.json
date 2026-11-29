@@ -42,76 +42,27 @@
       },
       "discover_lights": {
         "title": "Lights",
-        "description": "{count} lighting groups look like lights. Tick the groups to add and edit the names (one `group: name` line each). Group numbers and names come from the SHAC and may be out of date, so choose a group under **Test** and press Submit to check it. Submit with **Test** empty to continue.\n\n{status}",
-        "data": {
-          "include": "Add these groups",
-          "names": "Names",
-          "test": "Test (optional)"
-        },
-        "data_description": {
-          "names": "Example: `12: Powder Room Fan`. Unticked groups are skipped.",
-          "test": "Lights and fans switch for a few seconds and then go back. Blinds move briefly and go back. Motion sensors show their current state. Scenes are triggered."
-        }
+        "description": "{count} groups look like lights. Each block is one group, headed with its SHAC name. Turn on **Add** to include it, edit the **Name**, and turn on **Test on Submit** and press Submit to check it. Press Submit with no tests on to continue. SHAC names are often out of date, so test before trusting them. If a group is sorted wrongly, change its **Type** and it moves to that page. Testing switches the light for 2 seconds, then puts it back.\n\n{status}"
       },
       "discover_fans": {
         "title": "Fans",
-        "description": "{count} lighting groups look like fans. Tick the groups to add and edit the names (one `group: name` line each). Group numbers and names come from the SHAC and may be out of date, so choose a group under **Test** and press Submit to check it. Submit with **Test** empty to continue.\n\n{status}",
-        "data": {
-          "include": "Add these groups",
-          "names": "Names",
-          "test": "Test (optional)"
-        },
-        "data_description": {
-          "names": "Example: `12: Powder Room Fan`. Unticked groups are skipped.",
-          "test": "Lights and fans switch for a few seconds and then go back. Blinds move briefly and go back. Motion sensors show their current state. Scenes are triggered."
-        }
+        "description": "{count} groups look like fans. Each block is one group, headed with its SHAC name. Turn on **Add** to include it, edit the **Name**, and turn on **Test on Submit** and press Submit to check it. Press Submit with no tests on to continue. SHAC names are often out of date, so test before trusting them. If a group is sorted wrongly, change its **Type** and it moves to that page. Testing runs the fan for 3 seconds, then puts it back.\n\n{status}"
       },
       "discover_blinds": {
         "title": "Blinds and curtains",
-        "description": "{count} lighting groups look like blinds or curtains. Tick the groups to add and edit the names (one `group: name` line each). Group numbers and names come from the SHAC and may be out of date, so choose a group under **Test** and press Submit to check it. Submit with **Test** empty to continue.\n\n{status}",
-        "data": {
-          "include": "Add these groups",
-          "names": "Names",
-          "test": "Test (optional)"
-        },
-        "data_description": {
-          "names": "Example: `12: Powder Room Fan`. Unticked groups are skipped.",
-          "test": "Lights and fans switch for a few seconds and then go back. Blinds move briefly and go back. Motion sensors show their current state. Scenes are triggered."
-        }
+        "description": "{count} groups look like blinds or curtains. Each block is one group, headed with its SHAC name. Turn on **Add** to include it, edit the **Name**, and turn on **Test on Submit** and press Submit to check it. Press Submit with no tests on to continue. SHAC names are often out of date, so test before trusting them. If a group is sorted wrongly, change its **Type** and it moves to that page. Testing moves the blind for 3 seconds, then back.\n\n{status}"
       },
       "discover_motion_sensors": {
         "title": "Motion sensors",
-        "description": "{count} lighting groups look like motion sensors. Tick the groups to add and edit the names (one `group: name` line each). Group numbers and names come from the SHAC and may be out of date, so choose a group under **Test** and press Submit to check it. Submit with **Test** empty to continue.\n\n{status}",
-        "data": {
-          "include": "Add these groups",
-          "names": "Names",
-          "test": "Test (optional)"
-        },
-        "data_description": {
-          "names": "Example: `12: Powder Room Fan`. Unticked groups are skipped.",
-          "test": "Lights and fans switch for a few seconds and then go back. Blinds move briefly and go back. Motion sensors show their current state. Scenes are triggered."
-        }
+        "description": "{count} groups look like motion sensors. Each block is one group, headed with its SHAC name. Turn on **Add** to include it, edit the **Name**, and turn on **Test on Submit** and press Submit to check it. Press Submit with no tests on to continue. SHAC names are often out of date, so test before trusting them. If a group is sorted wrongly, change its **Type** and it moves to that page. Testing shows the sensor's current state.\n\n{status}"
       },
       "discover_scenes": {
         "title": "Scenes",
-        "description": "{count} trigger groups were found. Tick the groups to add and edit the names (one `group: name` line each). Group numbers and names come from the SHAC and may be out of date, so choose a group under **Test** and press Submit to check it. Submit with **Test** empty to continue.\n\n{status}",
-        "data": {
-          "include": "Add these groups",
-          "names": "Names",
-          "test": "Test (optional)"
-        },
-        "data_description": {
-          "names": "Example: `12: Powder Room Fan`. Unticked groups are skipped.",
-          "test": "Lights and fans switch for a few seconds and then go back. Blinds move briefly and go back. Motion sensors show their current state. Scenes are triggered."
-        }
+        "description": "{count} trigger groups were found. Each block is one group, headed with its SHAC name. Turn on **Add** to include it, edit the **Name**, and turn on **Test on Submit** and press Submit to check it. Press Submit with no tests on to continue. SHAC names are often out of date, so test before trusting them. Testing triggers the scene.\n\n{status}"
       },
       "discover_ac_zones": {
         "title": "Air conditioning zones",
-        "description": "One entry per zone, pieced together from the SHAC's object names. Rename the zones and correct any group numbers. Delete a zone that doesn't exist. To check the temp up and temp down groups, choose one under **Test** and press Submit: it presses the button once and shows which set point changed. Submit with **Test** empty to continue.\n\nUnits with groups missing: {incomplete}\n\n{status}",
-        "data": {
-          "ac_zones": "Zones",
-          "test": "Test (optional)"
-        }
+        "description": "Each block is one zone, pieced together from the SHAC's object names. Turn on **Add** for the zones you have, name them and correct any group numbers. To check the temp up or temp down group, turn on its test and press Submit: it presses the button once and shows which zone's set point changed. Press Submit with no tests on to continue.\n\n{status}"
       },
       "discover_confirm": {
         "title": "Save the layout",

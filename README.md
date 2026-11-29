@@ -48,11 +48,16 @@ Your devices are stored in the integration's settings, not in any file, so updat
 
 ### Find devices on the SHAC
 
-Choose **Find devices on the SHAC**. The integration reads the SHAC's object list from its touch page (`http://<SHAC-IP>/scada-vis/touch`, port 80 by default) and sorts the groups into lights, fans, blinds, motion sensors, scenes and AC zones using their SHAC names. Then, one screen per kind:
+Choose **Find devices on the SHAC**. The integration reads the SHAC's object list from its touch page (`http://<SHAC-IP>/scada-vis/touch`, port 80 by default) and sorts the groups into lights, fans, blinds, motion sensors, scenes and AC zones using their SHAC names, then shows one screen per kind.
 
-1. **Tick** the groups to add. Groups named N/A, NA or with no name start unticked; phantom objects can be unticked.
-2. **Name** them. Names start from the SHAC's names with `Group 12 - ` removed. Groups you have already set up keep their names.
-3. **Test** them. Choose a group under **Test** and press Submit: lights and fans switch for a few seconds and go back, blinds move briefly and go back, motion sensors show their current state, scenes are triggered. AC zones have temp up and temp down tests that report which zone's set point changed, which catches mislabelled groups.
+Each group is a block headed with its SHAC name, containing:
+
+- **Add**: include it. Groups named N/A, NA or with no name start off; phantom objects can be turned off.
+- **Name**: the friendly name. It starts from the SHAC name with `Group 12 - ` removed. Groups you have already set up keep their names.
+- **Type** (lighting groups): light, fan, blind or motion sensor. Change it if a group was sorted wrongly and it moves to that page.
+- **Test on Submit**: turn it on and press Submit to check the group. Lights and fans switch for a few seconds and go back, blinds move briefly and go back, motion sensors show their current state, scenes are triggered.
+
+AC zones are blocks too, with all seven group numbers editable and temp up / temp down tests that report which zone's set point changed, which catches mislabelled groups.
 
 Nothing is saved until the last screen. Saving replaces the lights, fans, blinds, motion sensors, scenes and AC zones you reviewed; alarms and application numbers are left as they are. SHAC names are often out of date, so test before trusting them. Finding devices doesn't support SHACs with a web password yet; use the screens below instead.
 

@@ -38,6 +38,7 @@ REVIEW_KINDS = (*LIGHTING_KINDS, CONF_SCENES)
 
 _PLACEHOLDER_NAMES = {"", "n/a", "na", "none", "spare", "unused", "not used"}
 _GROUP_PREFIX = re.compile(r"^\s*(?:trigger\s+)?group\s+\d+\s*[-:]\s*", re.IGNORECASE)
+_NUMBERED_NAME = re.compile(r"^\s*(?:trigger\s+)?group\s+(\d+)\b", re.IGNORECASE)
 _GENERIC_NAME = re.compile(r"^\s*(?:trigger\s+)?group\s+\d+\s*$", re.IGNORECASE)
 _ADDRESS_NAME = re.compile(r"^\s*\d+(?:/\d+)+\s*$")
 _MOTION = re.compile(r"\bpir\b|occupan|motion|presence|\bsensor\b", re.IGNORECASE)
@@ -107,11 +108,19 @@ class Candidate:
     name: str
     selected: bool
     level: int | None = None
+    on_shac: bool = True
 
     @property
     def label(self) -> str:
         """How the group is shown in the review list."""
-        return f"{self.group}: {self.shac_name or 'no name on the SHAC'}"
+        if not self.on_shac:
+            return f"Group {self.group} (saved, not in the SHAC's list)"
+        if not self.shac_name:
+            return f"Group {self.group} · no name on the SHAC"
+        numbered = _NUMBERED_NAME.match(self.shac_name)
+        if numbered and int(numbered.group(1)) == self.group:
+            return self.shac_name
+        return f"Group {self.group} · {self.shac_name}"
 
 
 @dataclass(slots=True)
@@ -130,6 +139,10 @@ class DraftZone:
     def to_form(self) -> dict[str, Any]:
         """The zone in the form used by the AC zones screen."""
         return {"name": self.name, **{key: self.groups[key] for key in AC_ZONE_FIELDS}}
+
+    def to_form_partial(self) -> dict[str, Any]:
+        """Like to_form, with None for the groups that weren't found."""
+        return {"name": self.name, **{key: self.groups.get(key) for key in AC_ZONE_FIELDS}}
 
 
 @dataclass(slots=True)
@@ -347,6 +360,17 @@ def build_draft(
             units.setdefault(int(match.group(1)), {})[_TEMP_FIELD_KEYS[match.group(2)]] = obj.group
         else:
             draft.ignored += 1
+
+    # Keep saved groups the SHAC doesn't list, so saving doesn't drop them.
+    for kind in REVIEW_KINDS:
+        found = {c.group for items in draft.candidates.values() for c in items}
+        if kind == CONF_SCENES:
+            found = {c.group for c in draft.candidates[CONF_SCENES]}
+        for group, name in sorted(saved[kind].items()):
+            if group not in found:
+                draft.candidates[kind].append(
+                    Candidate(group=group, shac_name=None, name=name, selected=True, on_shac=False)
+                )
 
     draft.ac_zones = [
         DraftZone(unit=unit, name=f"AC Zone {unit}", groups=groups)

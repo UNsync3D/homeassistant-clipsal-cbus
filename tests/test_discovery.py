@@ -190,3 +190,22 @@ def test_other_networks_are_ignored():
 )
 def test_clean_name(shac, group, expected):
     assert clean_name(shac, group) == expected
+
+
+def test_labels_show_the_shac_name_once():
+    draft = build_draft(parse_touch_page(make_page()))
+    lights = {c.group: c for c in draft.candidates["lights"]}
+    assert lights[1].label == "Group 1 - Lounge DL"
+    assert lights[9].label == "Group 9 · no name on the SHAC"
+    scenes = {c.group: c for c in draft.candidates["scenes"]}
+    assert scenes[0].label == "Group 0 · Test Scene"
+    assert scenes[2].label == "Trigger Group 2 - Party"
+    labels = [c.label for items in draft.candidates.values() for c in items]
+    assert len(labels) == len(set(labels))
+
+
+def test_saved_groups_missing_from_the_shac_are_kept():
+    draft = build_draft(parse_touch_page(make_page()), existing={"lights": {"99": "Old Light"}})
+    old = {c.group: c for c in draft.candidates["lights"]}[99]
+    assert old.selected and old.name == "Old Light" and not old.on_shac
+    assert "not in the SHAC" in old.label
