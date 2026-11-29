@@ -3,7 +3,7 @@
     "step": {
       "user": {
         "title": "Connect to your 5500SHAC",
-        "description": "Enter the IP address and port of your Clipsal 5500SHAC. After setup, choose **Configure** on the integration to list your lights, blinds, AC zones and other devices.",
+        "description": "Enter the IP address and port of your Clipsal 5500SHAC. After setup, choose **Configure** on the integration, then **Automated setup** to list your lights, blinds, AC zones and other devices, or enter them yourself.",
         "data": {
           "host": "IP address",
           "port": "Port"
@@ -22,12 +22,58 @@
     "step": {
       "init": {
         "title": "Describe your installation",
+        "description": "**Automated setup** reads the device list from the SHAC, then lets you choose, test and name each device.\n\n**Manual setup** lets you type or edit the layout yourself.\n\nChanges reload the integration.",
+        "menu_options": {
+          "discover": "Automated setup",
+          "manual": "Manual setup"
+        }
+      },
+      "manual": {
+        "title": "Manual setup",
         "description": "Choose what to edit. Changes reload the integration.",
         "menu_options": {
           "devices": "Lights, fans, blinds, scenes, sensors and alarms",
           "ac_zones": "Air conditioning zones",
           "applications": "Application numbers"
         }
+      },
+      "discover": {
+        "title": "Automated setup",
+        "description": "Reads the object list from the SHAC's touch page. You then review each kind of device: tick the ones to add, test them and name them.\n\nNothing is saved until the last step. Saving replaces the lights, fans, blinds, motion sensors, scenes and AC zones you review. Groups you have already set up keep their names. Alarms and application numbers are not changed.\n\n{detail}",
+        "data": {
+          "http_port": "Web page port"
+        },
+        "data_description": {
+          "http_port": "The port of the SHAC's web pages, usually 80. This is not the 8087 connection port."
+        }
+      },
+      "discover_lights": {
+        "title": "Lights",
+        "description": "{count} groups look like lights. Each block is one group, headed with its SHAC name. Open a block to change it. Turn on **Add** to include it, edit the **Preferred Name**, and turn on **Test on Submit** and press Submit to check it. Press Submit with no tests on to continue. SHAC names are often out of date, so test before trusting them. If a group is sorted wrongly, change its **Type** and it moves to that page. Testing switches the light for 2 seconds, then puts it back.\n\n{status}"
+      },
+      "discover_fans": {
+        "title": "Fans",
+        "description": "{count} groups look like fans. Each block is one group, headed with its SHAC name. Open a block to change it. Turn on **Add** to include it, edit the **Preferred Name**, and turn on **Test on Submit** and press Submit to check it. Press Submit with no tests on to continue. SHAC names are often out of date, so test before trusting them. If a group is sorted wrongly, change its **Type** and it moves to that page. Testing runs the fan for 3 seconds, then puts it back.\n\n{status}"
+      },
+      "discover_blinds": {
+        "title": "Blinds and curtains",
+        "description": "{count} groups look like blinds or curtains. Each block is one group, headed with its SHAC name. Open a block to change it. Turn on **Add** to include it, edit the **Preferred Name**, and turn on **Test on Submit** and press Submit to check it. Press Submit with no tests on to continue. SHAC names are often out of date, so test before trusting them. If a group is sorted wrongly, change its **Type** and it moves to that page. Testing moves the blind for 3 seconds, then back.\n\n{status}"
+      },
+      "discover_motion_sensors": {
+        "title": "Motion sensors",
+        "description": "{count} groups look like motion sensors. Each block is one group, headed with its SHAC name. Open a block to change it. Turn on **Add** to include it, edit the **Preferred Name**, and turn on **Test on Submit** and press Submit to check it. Press Submit with no tests on to continue. SHAC names are often out of date, so test before trusting them. If a group is sorted wrongly, change its **Type** and it moves to that page. Testing shows the sensor's current state.\n\n{status}"
+      },
+      "discover_scenes": {
+        "title": "Scenes",
+        "description": "{count} trigger groups were found. Each block is one group, headed with its SHAC name. Open a block to change it. Turn on **Add** to include it, edit the **Preferred Name**, and turn on **Test on Submit** and press Submit to check it. Press Submit with no tests on to continue. SHAC names are often out of date, so test before trusting them. Testing triggers the scene.\n\n{status}"
+      },
+      "discover_ac_zones": {
+        "title": "Air conditioning zones",
+        "description": "Each block is one zone, pieced together from the SHAC's object names. Turn on **Add** for the zones you have, name them and correct any group numbers. To check the temp up or temp down group, turn on its test and press Submit: it presses the button once and shows which zone's set point changed. Press Submit with no tests on to continue.\n\n{status}"
+      },
+      "discover_confirm": {
+        "title": "Save the layout",
+        "description": "Submit to save and reload the integration:\n\n{summary}"
       },
       "devices": {
         "title": "Devices",
@@ -64,7 +110,11 @@
       }
     },
     "error": {
-      "invalid_layout": "The layout is not valid. See the message above."
+      "invalid_layout": "The layout is not valid. See the message above.",
+      "cannot_connect": "Cannot reach the SHAC's web page. Check the port.",
+      "auth_required": "The SHAC asked for a login. Automated setup doesn't support SHAC passwords yet, so use Manual setup.",
+      "invalid_response": "The SHAC's touch page did not contain an object list.",
+      "nothing_found": "The SHAC's object list has no lights, fans, blinds, motion sensors, scenes or AC zones on the application numbers set for this integration."
     }
   }
 }

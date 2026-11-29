@@ -16,6 +16,7 @@ from homeassistant.helpers.aiohttp_client import async_get_clientsession
 from homeassistant.helpers.dispatcher import async_dispatcher_send
 
 from .const import APP_USER_PARAM, DOMAIN
+from .discovery import TOUCH_PATH, DiscoveryAuthError, DiscoveryConnectionError
 from .layout import Layout
 
 _LOGGER = logging.getLogger(__name__)
@@ -23,6 +24,7 @@ _LOGGER = logging.getLogger(__name__)
 PING_INTERVAL = 10
 RECONNECT_DELAY = 5
 CONNECT_TIMEOUT = 10
+FETCH_TIMEOUT = 20
 
 
 class CbusConnectionError(HomeAssistantError):
@@ -92,6 +94,23 @@ async def async_test_connection(
     if msg.type not in (aiohttp.WSMsgType.TEXT, aiohttp.WSMsgType.BINARY):
         return "invalid_response"
     return None if _extract_json(msg.data) is not None else "invalid_response"
+
+
+async def async_fetch_touch_page(
+    session: aiohttp.ClientSession, host: str, port: int
+) -> str:
+    """Download the SHAC touch page, which carries the object list."""
+    url = f"http://{host}:{port}{TOUCH_PATH}"
+    try:
+        async with asyncio.timeout(FETCH_TIMEOUT):
+            async with session.get(url) as resp:
+                if resp.status in (401, 403):
+                    raise DiscoveryAuthError(f"The SHAC asked for a login ({resp.status})")
+                if resp.status != 200:
+                    raise DiscoveryConnectionError(f"The SHAC answered {resp.status}")
+                return await resp.text(errors="replace")
+    except (aiohttp.ClientError, TimeoutError, OSError) as err:
+        raise DiscoveryConnectionError(f"Cannot reach {url}") from err
 
 
 class CbusCoordinator:
