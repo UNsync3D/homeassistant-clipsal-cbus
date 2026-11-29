@@ -62,7 +62,7 @@ CONF_HTTP_PORT = "http_port"
 # Each device found is shown as its own block. Home Assistant can't translate
 # names that differ per SHAC, so it shows these keys as the labels.
 FIELD_ADD = "Add"
-FIELD_NAME = "Name"
+FIELD_NAME = "Preferred Name"
 FIELD_TYPE = "Type"
 FIELD_TEST = "Test on Submit"
 FIELD_TEST_UP = "Test temp up on Submit"
@@ -335,7 +335,7 @@ class CbusOptionsFlow(OptionsFlow):
             if cand.on_shac or kind != CONF_MOTION_SENSORS:
                 fields[vol.Optional(FIELD_TEST)] = selector.BooleanSelector()
             blocks[vol.Required(cand.label)] = section(
-                vol.Schema(fields), {"collapsed": False}
+                vol.Schema(fields), {"collapsed": True}
             )
         return self.async_show_form(
             step_id=f"discover_{kind}",
@@ -466,7 +466,7 @@ class CbusOptionsFlow(OptionsFlow):
                 ] = number
             fields[vol.Optional(FIELD_TEST_UP)] = selector.BooleanSelector()
             fields[vol.Optional(FIELD_TEST_DOWN)] = selector.BooleanSelector()
-            blocks[vol.Required(zone["key"])] = section(vol.Schema(fields), {"collapsed": False})
+            blocks[vol.Required(zone["key"])] = section(vol.Schema(fields), {"collapsed": True})
         return self.async_show_form(
             step_id="discover_ac_zones",
             data_schema=vol.Schema(blocks),

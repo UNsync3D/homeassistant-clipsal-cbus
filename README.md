@@ -53,7 +53,7 @@ Choose **Find devices on the SHAC**. The integration reads the SHAC's object lis
 Each group is a block headed with its SHAC name, containing:
 
 - **Add**: include it. Groups named N/A, NA or with no name start off; phantom objects can be turned off.
-- **Name**: the friendly name. It starts from the SHAC name with `Group 12 - ` removed. Groups you have already set up keep their names.
+- **Preferred Name**: the friendly name. It starts from the SHAC name with `Group 12 - ` removed. Groups you have already set up keep their names.
 - **Type** (lighting groups): light, fan, blind or motion sensor. Change it if a group was sorted wrongly and it moves to that page.
 - **Test on Submit**: turn it on and press Submit to check the group. Lights and fans switch for a few seconds and go back, blinds move briefly and go back, motion sensors show their current state, scenes are triggered.
 

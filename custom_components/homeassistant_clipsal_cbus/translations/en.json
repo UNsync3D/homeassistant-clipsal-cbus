@@ -42,23 +42,23 @@
       },
       "discover_lights": {
         "title": "Lights",
-        "description": "{count} groups look like lights. Each block is one group, headed with its SHAC name. Turn on **Add** to include it, edit the **Name**, and turn on **Test on Submit** and press Submit to check it. Press Submit with no tests on to continue. SHAC names are often out of date, so test before trusting them. If a group is sorted wrongly, change its **Type** and it moves to that page. Testing switches the light for 2 seconds, then puts it back.\n\n{status}"
+        "description": "{count} groups look like lights. Each block is one group, headed with its SHAC name. Open a block to change it. Turn on **Add** to include it, edit the **Preferred Name**, and turn on **Test on Submit** and press Submit to check it. Press Submit with no tests on to continue. SHAC names are often out of date, so test before trusting them. If a group is sorted wrongly, change its **Type** and it moves to that page. Testing switches the light for 2 seconds, then puts it back.\n\n{status}"
       },
       "discover_fans": {
         "title": "Fans",
-        "description": "{count} groups look like fans. Each block is one group, headed with its SHAC name. Turn on **Add** to include it, edit the **Name**, and turn on **Test on Submit** and press Submit to check it. Press Submit with no tests on to continue. SHAC names are often out of date, so test before trusting them. If a group is sorted wrongly, change its **Type** and it moves to that page. Testing runs the fan for 3 seconds, then puts it back.\n\n{status}"
+        "description": "{count} groups look like fans. Each block is one group, headed with its SHAC name. Open a block to change it. Turn on **Add** to include it, edit the **Preferred Name**, and turn on **Test on Submit** and press Submit to check it. Press Submit with no tests on to continue. SHAC names are often out of date, so test before trusting them. If a group is sorted wrongly, change its **Type** and it moves to that page. Testing runs the fan for 3 seconds, then puts it back.\n\n{status}"
       },
       "discover_blinds": {
         "title": "Blinds and curtains",
-        "description": "{count} groups look like blinds or curtains. Each block is one group, headed with its SHAC name. Turn on **Add** to include it, edit the **Name**, and turn on **Test on Submit** and press Submit to check it. Press Submit with no tests on to continue. SHAC names are often out of date, so test before trusting them. If a group is sorted wrongly, change its **Type** and it moves to that page. Testing moves the blind for 3 seconds, then back.\n\n{status}"
+        "description": "{count} groups look like blinds or curtains. Each block is one group, headed with its SHAC name. Open a block to change it. Turn on **Add** to include it, edit the **Preferred Name**, and turn on **Test on Submit** and press Submit to check it. Press Submit with no tests on to continue. SHAC names are often out of date, so test before trusting them. If a group is sorted wrongly, change its **Type** and it moves to that page. Testing moves the blind for 3 seconds, then back.\n\n{status}"
       },
       "discover_motion_sensors": {
         "title": "Motion sensors",
-        "description": "{count} groups look like motion sensors. Each block is one group, headed with its SHAC name. Turn on **Add** to include it, edit the **Name**, and turn on **Test on Submit** and press Submit to check it. Press Submit with no tests on to continue. SHAC names are often out of date, so test before trusting them. If a group is sorted wrongly, change its **Type** and it moves to that page. Testing shows the sensor's current state.\n\n{status}"
+        "description": "{count} groups look like motion sensors. Each block is one group, headed with its SHAC name. Open a block to change it. Turn on **Add** to include it, edit the **Preferred Name**, and turn on **Test on Submit** and press Submit to check it. Press Submit with no tests on to continue. SHAC names are often out of date, so test before trusting them. If a group is sorted wrongly, change its **Type** and it moves to that page. Testing shows the sensor's current state.\n\n{status}"
       },
       "discover_scenes": {
         "title": "Scenes",
-        "description": "{count} trigger groups were found. Each block is one group, headed with its SHAC name. Turn on **Add** to include it, edit the **Name**, and turn on **Test on Submit** and press Submit to check it. Press Submit with no tests on to continue. SHAC names are often out of date, so test before trusting them. Testing triggers the scene.\n\n{status}"
+        "description": "{count} trigger groups were found. Each block is one group, headed with its SHAC name. Open a block to change it. Turn on **Add** to include it, edit the **Preferred Name**, and turn on **Test on Submit** and press Submit to check it. Press Submit with no tests on to continue. SHAC names are often out of date, so test before trusting them. Testing triggers the scene.\n\n{status}"
       },
       "discover_ac_zones": {
         "title": "Air conditioning zones",
